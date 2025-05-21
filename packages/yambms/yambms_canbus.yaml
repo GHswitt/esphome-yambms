@@ -159,7 +159,7 @@ select:
       - "Victron"
       - "Voltronic"
     restore_value: true
-    initial_option: "Not defined"
+    initial_option: "Deye"
     optimistic: true
     entity_category: config
     on_value:
@@ -181,7 +181,7 @@ select:
       - "EG4"
       # - "Deye PCS (beta)"
     restore_value: true
-    initial_option: "Automatic"
+    initial_option: "PYLON V1"
     optimistic: true
     entity_category: config
     on_value:
