@@ -1,0 +1,3004 @@
+views:
+  - title: YamBMS
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: YamBMS - Battery
+          - graph: line
+            type: sensor
+            entity: sensor.yambms_total_voltage
+            detail: 2
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+            name: Voltage
+            hours_to_show: 8
+          - graph: line
+            type: sensor
+            entity: sensor.yambms_battery_soc
+            detail: 2
+            name: SoC
+            hours_to_show: 8
+          - type: gauge
+            entity: sensor.yambms_current
+            needle: true
+            severity:
+              green: 0
+              yellow: -125
+              red: -250
+            max: 250
+            min: -250
+            name: Current
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: gauge
+            entity: sensor.yambms_power
+            needle: true
+            severity:
+              green: 0
+              yellow: -5000
+              red: -10000
+            max: 10000
+            min: -10000
+            name: Power
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: tile
+            entity: sensor.yambms_installed_battery_capacity
+            name: Installed Battery Capacity
+            features_position: bottom
+            vertical: false
+          - type: tile
+            entity: sensor.yambms_battery_soh
+            name: Battery SoH
+          - type: tile
+            entity: sensor.yambms_battery_capacity
+            name: Battery Capacity
+            features_position: bottom
+            vertical: false
+          - type: tile
+            entity: sensor.yambms_capacity_remaining
+            name: Capacity Remaining
+            features_position: bottom
+            vertical: false
+          - type: tile
+            entity: sensor.yambms_delta_cell_voltage
+            name: Delta Cell Voltage
+            features_position: bottom
+            vertical: false
+          - type: tile
+            entity: binary_sensor.yambms_equalizing_state
+            name: Equalizing state
+            vertical: false
+            features_position: bottom
+          - type: entities
+            entities:
+              - entity: sensor.yambms_max_cell_voltage
+                name: Max Cell V.
+              - entity: sensor.yambms_max_voltage_cell
+                name: Cell number
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+          - type: entities
+            entities:
+              - entity: sensor.yambms_min_cell_voltage
+                name: Min Cell V.
+              - entity: sensor.yambms_min_voltage_cell
+                name: Cell number
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+          - type: entities
+            entities:
+              - entity: sensor.yambms_max_temperature
+                name: Max temp.
+              - entity: sensor.yambms_max_temperature_sensor
+                name: Sensor number
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+          - type: entities
+            entities:
+              - entity: sensor.yambms_min_temperature
+                name: Min temp.
+              - entity: sensor.yambms_min_temperature_sensor
+                name: Sensor number
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: YamBMS - Status
+          - type: tile
+            entity: binary_sensor.canbus_1_status
+            name: CANBUS Status
+            vertical: false
+            features_position: bottom
+          - type: tile
+            entity: binary_sensor.yambms_board_online_status
+            name: ESP32 Status
+            vertical: false
+            features_position: bottom
+          - type: tile
+            entity: sensor.yambms_charging_status
+            name: Charging Status
+          - type: tile
+            entity: sensor.yambms_charging_instruction
+            name: Charging Instruction
+          - type: tile
+            entity: sensor.yambms_alarm
+            name: Alarm
+          - type: tile
+            entity: sensor.yambms_warning
+            name: Warning
+          - type: tile
+            entity: binary_sensor.yambms_discharging_instruction
+            name: Discharging Instruction
+          - type: tile
+            entity: binary_sensor.bms_heating
+            name: Heating
+            icon: mdi:heat-wave
+            show_entity_picture: false
+            hide_state: false
+            vertical: false
+            features_position: bottom
+          - type: entities
+            entities:
+              - entity: sensor.yambms_bms_count
+                name: BMS count
+              - entity: sensor.yambms_bms_combined
+                name: BMS combined
+              - entity: sensor.yambms_bms_blocking_charge
+                name: BMS blocking charge
+              - entity: sensor.yambms_bms_blocking_discharge
+                name: BMS blocking discharge
+              - entity: sensor.yambms_bms_in_alarm
+                name: BMS in alarm
+            grid_options:
+              columns: 6
+              rows: 4
+          - type: entities
+            entities:
+              - entity: sensor.yambms_shunt_count
+                name: Shunt count
+              - entity: sensor.yambms_shunt_combined
+                name: Shunt combined
+            grid_options:
+              columns: 6
+              rows: 2
+          - type: tile
+            entity: sensor.yambms_board_uptime
+            name: ESP32 Uptime
+            vertical: false
+            features_position: bottom
+          - type: tile
+            entity: sensor.yambms_last_complete_charge
+            name: Last Complete Charge
+          - type: entities
+            entities:
+              - entity: sensor.yambms_requested_charge_voltage
+                name: Requested Charge Voltage
+              - entity: sensor.yambms_requested_charge_current
+                name: Requested Charge Current
+              - entity: sensor.yambms_requested_discharge_voltage
+                name: Requested Discharge Voltage
+              - entity: sensor.yambms_requested_discharge_current
+                name: Requested Discharge Current
+              - entity: binary_sensor.yambms_requested_force_charge
+                name: Requested Force Charge
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: YamBMS - Overview
+            heading_style: title
+          - type: markdown
+            content: |
+              {% set on = '<font color="#4CAF50"><b>ON</b></font>' %}
+              {% set off = '<font color="#9e9e9e">OFF</font>' %}
+              <table>
+                <tr>
+                  <td>CCL Derating Reason</td>
+                  <td>{% set v = states('sensor.yambms_ccl_derating_reason') %}{% if v == 'No Derating' %}<font color="#4CAF50">{{ v }}</font>{% else %}<font color="#FFC107">{{ v }}</font>{% endif %} — {{ states('sensor.yambms_requested_charge_current')|float|round }} A</td>
+                </tr>
+                <tr>
+                  <td>DCL Derating Reason</td>
+                  <td>{% set v = states('sensor.yambms_dcl_derating_reason') %}{% if v == 'No Derating' %}<font color="#4CAF50">{{ v }}</font>{% else %}<font color="#FFC107">{{ v }}</font>{% endif %} — {{ states('sensor.yambms_requested_discharge_current')|float|round }} A</td>
+                </tr>
+                {% if is_state('switch.yambms_automatic_charge_voltage','on') %}
+                <tr>
+                  <td>Automatic Charge Voltage</td>
+                  <td>{{ on }}</td>
+                </tr>
+                {% endif %}
+                {% if is_state('switch.yambms_automatic_charge_current','on') %}
+                <tr>
+                  <td>Automatic Charge Current</td>
+                  <td>{{ on }}</td>
+                </tr>
+                {% endif %}
+                {% if is_state('switch.yambms_automatic_discharge_current','on') %}
+                <tr>
+                  <td>Automatic Discharge Current</td>
+                  <td>{{ on }}</td>
+                </tr>
+                {% endif %}
+                {% if is_state('switch.yambms_temperature_based_current_limitation','on') %}
+                <tr>
+                  <td>Temp. Based Current Limit</td>
+                  <td>{{ on }}</td>
+                </tr>
+                {% endif %}
+                {% if is_state('switch.yambms_automatic_eoc_current','on') %}
+                <tr>
+                  <td>Automatic EOC Current</td>
+                  <td>{% set eoc_status = states('sensor.yambms_auto_eoc_status') %}{% set eoc_val %}{{ states('number.yambms_auto_eoc_start_hour') | int }}:{{ '%02d' % (states('number.yambms_auto_eoc_start_minute') | int) }}–{{ states('number.yambms_auto_eoc_target_hour') | int }}:{{ '%02d' % (states('number.yambms_auto_eoc_target_minute') | int) }} — {{ eoc_status }}{% endset %}{% if eoc_status.startswith('Stop:') %}<font color="#FFC107">{{ eoc_val }}</font>{% elif eoc_status.startswith('Run') %}<font color="#4CAF50">{{ eoc_val }}</font>{% else %}{{ eoc_val }}{% endif %}</td>
+                </tr>
+                {% endif %}
+                {% if is_state('switch.yambms_automatic_soc_limit','on') %}
+                <tr>
+                  <td>Automatic SoC Limit</td>
+                  <td>{% set soc_status = states('sensor.yambms_auto_soc_limit_status') %}{% if soc_status.startswith('Stop:') %}<font color="#FFC107">{{ states('number.yambms_auto_soc_limit') }} % — {{ soc_status }}</font>{% elif soc_status == 'Run' %}<font color="#4CAF50">{{ states('number.yambms_auto_soc_limit') }} % — {{ soc_status }}</font>{% else %}{{ states('number.yambms_auto_soc_limit') }} % — {{ soc_status }}{% endif %}</td>
+                </tr>
+                {% endif %}
+                {% if is_state('switch.yambms_auto_balancer','on') %}
+                {% for id, label in [(1, 'JK 1'), (2, 'JK 2'), (3, 'Basen 1'), (4, 'Basen 2')] %}
+                <tr>
+                  <td>Auto Balancer {{ label }}</td>
+                  <td>{% set bal = states('sensor.bms_' ~ id ~ '_auto_balancer_status') %}{% if bal.startswith('On') %}<font color="#4CAF50">{{ bal }}</font>{% else %}<font color="#9e9e9e">{{ bal }}</font>{% endif %}</td>
+                </tr>
+                {% endfor %}
+                {% endif %}
+                {% if is_state('switch.yambms_auto_heating','on') %}
+                <tr>
+                  <td>Auto Heating</td>
+                  <td>{{ on }} — charge start {% set cs = as_timestamp(states('sensor.yambms_heating_charge_start'), none) %}{{ cs | timestamp_custom('%H:%M') if cs is not none else '–' }} ({{ states('sensor.yambms_heating_charge_start_source') }})</td>
+                </tr>
+                {% for id, label in [(1, 'JK-BMS 1'), (2, 'JK-BMS 2'), (3, 'Basen 1'), (4, 'Basen 2')] %}
+                <tr>
+                  <td>Heating {{ label }}</td>
+                  <td>{% set hs = states('sensor.bms_' ~ id ~ '_heating_status') %}{% set hr = states('sensor.bms_' ~ id ~ '_heating_reason') %}{% set ps = as_timestamp(states('sensor.bms_' ~ id ~ '_heating_planned_start'), none) %}{% set hval %}{{ hs }} — {{ hr }}{% if ps is not none and hs == 'Idle' %} (start {{ ps | timestamp_custom('%H:%M') }}){% endif %}{% endset %}{% if hs == 'Heating' %}<font color="#FF9800">{{ hval }}</font>{% elif hs == 'Done' %}<font color="#4CAF50">{{ hval }}</font>{% elif hs in ['Off', 'Manual'] %}<font color="#9e9e9e">{{ hval }}</font>{% else %}{{ hval }}{% endif %}</td>
+                </tr>
+                {% endfor %}
+                {% endif %}
+                {% set rebulk_days = states('number.yambms_rebulk_days') | int %}
+                {% if rebulk_days != 0 %}
+                <tr>
+                  <td>Rebulk Days</td>
+                  <td>{% set last = strptime(states('sensor.yambms_last_complete_charge') | trim, '%H:%M %d %b %Y') %}{% set remaining = (last.date() + timedelta(days=rebulk_days) - now().date()).days %}{{ rebulk_days }} days — {% if remaining < 0 %}<font color="#F44336">{{ remaining | abs }} overdue</font>{% elif remaining == 0 %}<font color="#F44336">{{ remaining }} remaining</font>{% elif remaining <= 2 %}<font color="#FFC107">{{ remaining }} remaining</font>{% else %}<font color="#4CAF50">{{ remaining }} remaining</font>{% endif %}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                  <td>Rebulk SoC</td>
+                  <td>{{ states('number.yambms_rebulk_soc')|float|round }} %</td>
+                </tr>
+                <tr>
+                  <td>Rebulk Voltage</td>
+                  <td>{{ states('number.yambms_rebulk_v')|float|round(2) }} V</td>
+                </tr>
+                <tr>
+                  <td>Board Uptime</td>
+                  <td>{{ states('sensor.yambms_board_uptime') }}</td>
+                </tr>
+                <tr>
+                  <td>ESPHome Version</td>
+                  <td>{{ states('sensor.yambms_board_esphome_version') }}</td>
+                </tr>
+                <tr>
+                  <td>YamBMS Running version</td>
+                  <td>{{ states('sensor.yambms_running_version') }}</td>
+                </tr>
+                <tr>
+                  <td>YamBMS Last version</td>
+                  <td>{{ states('sensor.yambms_last_version') }}</td>
+                </tr>
+              </table>
+      - type: grid
+        cards:
+          - type: heading
+            heading: Health
+            heading_style: title
+          - type: markdown
+            content: |-
+              | YamBMS | Instance Status |
+              | :--- | :--- |
+              {%- set raw = states('sensor.yambms_system_fault_data') %}
+              {%- if raw not in ['unknown', 'unavailable', 'none'] %}
+                  {%- set data = raw | from_json %}
+                  {%- set names = ['API / MQTT', 'BMS', 'CAN->INV', 'RS485->INV', 'Shunt', 'Balancer', 'Network', 'Aux 1', 'Cat 8', 'Cat 9', 'Cat 10', 'Cat 11', 'Cat 12', 'Cat 13', 'Cat 14', 'Cat 15'] %}
+                  {%- for cat_idx in range(0, 16) %}
+                    {%- set instances = data[cat_idx] %}
+                    {%- if instances | count > 0 %}
+                      {%- set ns = namespace(visual='') %}
+                      {%- for inst in instances %}
+                        {#- Determine instance state -#}
+                        {%- if inst == 1 %}
+                           {#- Fault -#}
+                           {%- set icon = '❌' %} 
+                        {%- elif inst == 0 %}
+                           {#- Healthy -#}
+                           {%- set icon = '✅' %} 
+                        {%- else %}
+                           {#- Unregistered -#}
+                           {%- set icon = ' ' %} 
+                        {%- endif %}
+                        {#- Use Em Space ( ) as separator -#}
+                        {%- set ns.visual = ns.visual ~ icon ~ '  ' %}
+                      {%- endfor %}
+                | {{ names[cat_idx] }} | {{ ns.visual }} |
+                    {%- endif %}
+                  {%- endfor %}
+                {%- else %}
+              | System | Initializing... |
+                {%- endif %}
+          - type: markdown
+            content: |-
+              | YamBMS2 | Instance Status |
+              | :--- | :--- |
+              {%- set raw = states('sensor.yambms2_system_fault_data') %}
+              {%- if raw not in ['unknown', 'unavailable', 'none'] %}
+                  {%- set data = raw | from_json %}
+                  {%- set names = ['API / MQTT', 'BMS', 'CAN->INV', 'RS485->INV', 'Shunt', 'Balancer', 'Network', 'Aux 1', 'Cat 8', 'Cat 9', 'Cat 10', 'Cat 11', 'Cat 12', 'Cat 13', 'Cat 14', 'Cat 15'] %}
+                  {%- for cat_idx in range(0, 16) %}
+                    {%- set instances = data[cat_idx] %}
+                    {%- if instances | count > 0 %}
+                      {%- set ns = namespace(visual='') %}
+                      {%- for inst in instances %}
+                        {#- Determine instance state -#}
+                        {%- if inst == 1 %}
+                           {#- Fault -#}
+                           {%- set icon = '❌' %} 
+                        {%- elif inst == 0 %}
+                           {#- Healthy -#}
+                           {%- set icon = '✅' %} 
+                        {%- else %}
+                           {#- Unregistered -#}
+                           {%- set icon = ' ' %} 
+                        {%- endif %}
+                        {#- Use Em Space ( ) as separator -#}
+                        {%- set ns.visual = ns.visual ~ icon ~ '  ' %}
+                      {%- endfor %}
+                | {{ names[cat_idx] }} | {{ ns.visual }} |
+                    {%- endif %}
+                  {%- endfor %}
+                {%- else %}
+              | System | Initializing... |
+                {%- endif %}
+          - type: markdown
+            content: |-
+              | YamBMS4 | Instance Status |
+              | :--- | :--- |
+              {%- set raw = states('sensor.yambms4_system_fault_data') %}
+              {%- if raw not in ['unknown', 'unavailable', 'none'] %}
+                  {%- set data = raw | from_json %}
+                  {%- set names = ['API / MQTT', 'BMS', 'CAN->INV', 'RS485->INV', 'Shunt', 'Balancer', 'Network', 'Aux 1', 'Cat 8', 'Cat 9', 'Cat 10', 'Cat 11', 'Cat 12', 'Cat 13', 'Cat 14', 'Cat 15'] %}
+                  {%- for cat_idx in range(0, 16) %}
+                    {%- set instances = data[cat_idx] %}
+                    {%- if instances | count > 0 %}
+                      {%- set ns = namespace(visual='') %}
+                      {%- for inst in instances %}
+                        {#- Determine instance state -#}
+                        {%- if inst == 1 %}
+                           {#- Fault -#}
+                           {%- set icon = '❌' %} 
+                        {%- elif inst == 0 %}
+                           {#- Healthy -#}
+                           {%- set icon = '✅' %} 
+                        {%- else %}
+                           {#- Unregistered -#}
+                           {%- set icon = ' ' %} 
+                        {%- endif %}
+                        {#- Use Em Space ( ) as separator -#}
+                        {%- set ns.visual = ns.visual ~ icon ~ '  ' %}
+                      {%- endfor %}
+                | {{ names[cat_idx] }} | {{ ns.visual }} |
+                    {%- endif %}
+                  {%- endfor %}
+                {%- else %}
+              | System | Initializing... |
+                {%- endif %}
+    dense_section_placement: true
+    cards: []
+  - title: BMS
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: BMS 1 (JK-BMS 1)
+            heading_style: title
+            badges:
+              - type: entity
+                show_state: true
+                show_icon: true
+                entity: binary_sensor.bms_1_online_status
+                color: state
+                name: Online
+                state_content: name
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_1_battery_soc
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                name: SoC
+              - type: tile
+                entity: sensor.jk_bms_1_errors
+                name: Status
+                icon: ''
+                vertical: false
+                features_position: bottom
+              - type: tile
+                entity: sensor.bms_1_charging_cycles
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Cycles
+              - type: tile
+                entity: binary_sensor.jk_bms_1_status_heating
+                features_position: bottom
+                vertical: false
+                name: Heating
+                icon: ''
+            columns: 2
+            grid_options:
+              columns: 12
+              rows: 2
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: binary_sensor.bms_1_charging_allowed
+                name: Charging
+                show_entity_picture: false
+                hide_state: false
+                icon: mdi:arrow-top-right
+              - type: tile
+                entity: binary_sensor.bms_1_discharging_allowed
+                features_position: bottom
+                vertical: false
+                name: Discharging
+                icon: mdi:arrow-bottom-right
+              - type: tile
+                entity: binary_sensor.bms_1_equalizing
+                features_position: bottom
+                vertical: false
+                name: Balancing
+                icon: mdi:scale-balance
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_1_total_voltage
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                state_content: state
+                name: Voltage
+              - type: tile
+                entity: sensor.bms_1_current
+                features_position: bottom
+                vertical: false
+                name: Current
+                icon: ''
+              - type: tile
+                entity: sensor.bms_1_power
+                features_position: bottom
+                vertical: false
+                name: Power
+                icon: ''
+          - graph: line
+            type: sensor
+            entity: sensor.jk_bms_1_cell_delta_voltage
+            detail: 2
+            name: Delta
+            icon: mdi:scale-unbalanced
+            limits: {}
+            hours_to_show: 12
+            grid_options:
+              columns: 6
+              rows: 2
+          - show_name: true
+            show_icon: false
+            show_state: true
+            type: glance
+            entities:
+              - entity: sensor.jk_bms_1_cell_average_voltage
+                name: Average
+              - entity: sensor.bms_1_max_cell_voltage
+                name: Max
+              - entity: sensor.bms_1_min_cell_voltage
+                name: Min
+              - entity: sensor.bms_1_max_temperature
+                name: Max
+              - entity: sensor.bms_1_min_temperature
+                name: Min
+              - entity: sensor.jk_bms_1_temperature_powertube
+                name: MOSFET
+            grid_options:
+              columns: 6
+              rows: 2
+            columns: 3
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: BMS 2 (JK-BMS 2)
+            heading_style: title
+            badges:
+              - type: entity
+                show_state: true
+                show_icon: true
+                entity: binary_sensor.bms_2_online_status
+                color: state
+                name: Online
+                state_content: name
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_2_battery_soc
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                name: SoC
+              - type: tile
+                entity: sensor.jk_bms_2_errors
+                name: Status
+                icon: ''
+                vertical: false
+                features_position: bottom
+              - type: tile
+                entity: sensor.bms_2_charging_cycles
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Cycles
+              - type: tile
+                entity: binary_sensor.jk_bms_2_status_heating
+                features_position: bottom
+                vertical: false
+                name: Heating
+                icon: ''
+            columns: 2
+            grid_options:
+              columns: 12
+              rows: 2
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: binary_sensor.bms_2_charging_allowed
+                name: Charging
+                show_entity_picture: false
+                hide_state: false
+                icon: mdi:arrow-top-right
+              - type: tile
+                entity: binary_sensor.bms_2_discharging_allowed
+                features_position: bottom
+                vertical: false
+                name: Discharging
+                icon: mdi:arrow-bottom-right
+              - type: tile
+                entity: binary_sensor.bms_2_equalizing
+                features_position: bottom
+                vertical: false
+                name: Balancing
+                icon: mdi:scale-balance
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_2_total_voltage
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                state_content: state
+                name: Voltage
+              - type: tile
+                entity: sensor.bms_2_current
+                features_position: bottom
+                vertical: false
+                name: Current
+                icon: ''
+              - type: tile
+                entity: sensor.bms_2_power
+                features_position: bottom
+                vertical: false
+                name: Power
+                icon: ''
+          - graph: line
+            type: sensor
+            entity: sensor.jk_bms_2_cell_delta_voltage
+            detail: 2
+            name: Delta
+            icon: mdi:scale-unbalanced
+            limits: {}
+            hours_to_show: 12
+            grid_options:
+              columns: 6
+              rows: 2
+          - show_name: true
+            show_icon: false
+            show_state: true
+            type: glance
+            entities:
+              - entity: sensor.jk_bms_2_cell_average_voltage
+                name: Average
+              - entity: sensor.bms_2_max_cell_voltage
+                name: Max
+              - entity: sensor.bms_2_min_cell_voltage
+                name: Min
+              - entity: sensor.bms_2_max_temperature
+                name: Max
+              - entity: sensor.bms_2_min_temperature
+                name: Min
+              - entity: sensor.jk_bms_2_temperature_powertube
+                name: MOSFET
+            grid_options:
+              columns: 6
+              rows: 2
+            columns: 3
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: BMS 3 (Basen BMS 1)
+            heading_style: title
+            badges:
+              - type: entity
+                show_state: true
+                show_icon: true
+                entity: binary_sensor.bms_3_online_status
+                color: state
+                name: Online
+                state_content: name
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_3_battery_soc
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                name: SoC
+              - type: tile
+                entity: sensor.basen_bms_1_status
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Status
+              - type: tile
+                entity: sensor.bms_3_charging_cycles
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Cycles
+              - type: tile
+                entity: binary_sensor.basen_bms_1_heating_status
+                name: Heating
+                icon: ''
+                hide_state: false
+                vertical: false
+                icon_tap_action:
+                  action: perform-action
+                  perform_action: switch.toggle
+                  target:
+                    entity_id: switch.basen_bms_1_heating
+                features_position: bottom
+            columns: 2
+            grid_options:
+              columns: 12
+              rows: 2
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: binary_sensor.bms_3_charging_allowed
+                name: Charging
+                show_entity_picture: false
+                hide_state: false
+                icon: mdi:arrow-top-right
+              - type: tile
+                entity: binary_sensor.bms_3_discharging_allowed
+                features_position: bottom
+                vertical: false
+                name: Discharging
+                icon: mdi:arrow-bottom-right
+              - type: tile
+                entity: binary_sensor.bms_3_equalizing
+                features_position: bottom
+                vertical: false
+                name: Balancing
+                icon: mdi:scale-balance
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_3_total_voltage
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                state_content: state
+                name: Voltage
+              - type: tile
+                entity: sensor.bms_3_current
+                features_position: bottom
+                vertical: false
+                name: Current
+                icon: ''
+              - type: tile
+                entity: sensor.bms_3_power
+                features_position: bottom
+                vertical: false
+                name: Power
+                icon: ''
+          - graph: line
+            type: sensor
+            entity: sensor.basen_bms_1_cell_delta_voltage
+            detail: 2
+            name: Delta
+            icon: mdi:scale-unbalanced
+            limits: {}
+            hours_to_show: 12
+            grid_options:
+              columns: 6
+              rows: 2
+          - show_name: true
+            show_icon: false
+            show_state: true
+            type: glance
+            entities:
+              - entity: sensor.basen_bms_1_cell_average_voltage
+                name: Average
+              - entity: sensor.bms_3_max_cell_voltage
+                name: Max
+              - entity: sensor.bms_3_min_cell_voltage
+                name: Min
+              - entity: sensor.bms_3_max_temperature
+                name: Max
+              - entity: sensor.bms_3_min_temperature
+                name: Min
+              - entity: sensor.basen_bms_1_temperature_mosfet
+                name: MOSFET
+            grid_options:
+              columns: 6
+              rows: 2
+            columns: 3
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: BMS 4 (Basen BMS 2)
+            heading_style: title
+            badges:
+              - type: entity
+                show_state: true
+                show_icon: true
+                entity: binary_sensor.bms_4_online_status
+                color: state
+                name: Online
+                state_content: name
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_4_battery_soc
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                name: SoC
+              - type: tile
+                entity: sensor.basen_bms_2_status
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Status
+              - type: tile
+                entity: sensor.bms_4_charging_cycles
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Cycles
+              - type: tile
+                entity: binary_sensor.basen_bms_2_heating_status
+                name: Heating
+                icon: ''
+                hide_state: false
+                vertical: false
+                icon_tap_action:
+                  action: perform-action
+                  perform_action: switch.toggle
+                  target:
+                    entity_id: switch.basen_bms_2_heating
+                features_position: bottom
+            columns: 2
+            grid_options:
+              columns: 12
+              rows: 2
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: binary_sensor.bms_4_charging_allowed
+                name: Charging
+                show_entity_picture: false
+                hide_state: false
+                icon: mdi:arrow-top-right
+              - type: tile
+                entity: binary_sensor.bms_4_discharging_allowed
+                features_position: bottom
+                vertical: false
+                name: Discharging
+                icon: mdi:arrow-bottom-right
+              - type: tile
+                entity: binary_sensor.bms_4_equalizing
+                features_position: bottom
+                vertical: false
+                name: Balancing
+                icon: mdi:scale-balance
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_4_total_voltage
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                state_content: state
+                name: Voltage
+              - type: tile
+                entity: sensor.bms_4_current
+                features_position: bottom
+                vertical: false
+                name: Current
+                icon: ''
+              - type: tile
+                entity: sensor.bms_4_power
+                features_position: bottom
+                vertical: false
+                name: Power
+                icon: ''
+          - graph: line
+            type: sensor
+            entity: sensor.basen_bms_2_cell_delta_voltage
+            detail: 2
+            name: Delta
+            icon: mdi:scale-unbalanced
+            limits: {}
+            hours_to_show: 12
+            grid_options:
+              columns: 6
+              rows: 2
+          - show_name: true
+            show_icon: false
+            show_state: true
+            type: glance
+            entities:
+              - entity: sensor.basen_bms_2_cell_average_voltage
+                name: Average
+              - entity: sensor.bms_4_max_cell_voltage
+                name: Max
+              - entity: sensor.bms_4_min_cell_voltage
+                name: Min
+              - entity: sensor.bms_4_max_temperature
+                name: Max
+              - entity: sensor.bms_4_min_temperature
+                name: Min
+              - entity: sensor.basen_bms_2_temperature_mosfet
+                name: MOSFET
+            grid_options:
+              columns: 6
+              rows: 2
+            columns: 3
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: BMS 5 (Deye BMS 1)
+            heading_style: title
+            badges:
+              - type: entity
+                show_state: true
+                show_icon: true
+                entity: binary_sensor.bms_5_online_status
+                color: state
+                name: Online
+                state_content: name
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_5_battery_soc
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                name: SoC
+              - type: tile
+                entity: sensor.deye_bms_1_fault_level
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Status
+              - type: tile
+                entity: sensor.bms_5_charging_cycles
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Cycles
+              - type: tile
+                entity: binary_sensor.deye_bms_1_status_heating
+                features_position: bottom
+                vertical: false
+                name: Heating
+                icon: ''
+            columns: 2
+            grid_options:
+              columns: 12
+              rows: 2
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: binary_sensor.bms_5_charging_allowed
+                name: Charging
+                show_entity_picture: false
+                hide_state: false
+                icon: mdi:arrow-top-right
+              - type: tile
+                entity: binary_sensor.bms_5_discharging_allowed
+                features_position: bottom
+                vertical: false
+                name: Discharging
+                icon: mdi:arrow-bottom-right
+              - type: tile
+                entity: binary_sensor.bms_5_equalizing
+                features_position: bottom
+                vertical: false
+                name: Balancing
+                icon: mdi:scale-balance
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_5_total_voltage
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                state_content: state
+                name: Voltage
+              - type: tile
+                entity: sensor.bms_5_current
+                features_position: bottom
+                vertical: false
+                name: Current
+                icon: ''
+              - type: tile
+                entity: sensor.bms_5_power
+                features_position: bottom
+                vertical: false
+                name: Power
+                icon: ''
+          - graph: line
+            type: sensor
+            entity: sensor.deye_bms_1_cell_delta_voltage
+            detail: 2
+            name: Delta
+            icon: mdi:scale-unbalanced
+            limits: {}
+            hours_to_show: 12
+            grid_options:
+              columns: 6
+              rows: 2
+          - show_name: true
+            show_icon: false
+            show_state: true
+            type: glance
+            entities:
+              - entity: sensor.bms_5_max_cell_voltage
+                name: Max
+              - entity: sensor.bms_5_min_cell_voltage
+                name: Min
+              - entity: sensor.bms_5_max_temperature
+                name: Max
+              - entity: sensor.bms_5_min_temperature
+                name: Min
+            grid_options:
+              columns: 6
+              rows: 2
+            columns: 2
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: BMS 6 (Deye BMS 2)
+            heading_style: title
+            badges:
+              - type: entity
+                show_state: true
+                show_icon: true
+                entity: binary_sensor.bms_6_online_status
+                color: state
+                name: Online
+                state_content: name
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_6_battery_soc
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                name: SoC
+              - type: tile
+                entity: sensor.deye_bms_2_fault_level
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Status
+              - type: tile
+                entity: sensor.bms_6_charging_cycles
+                features_position: bottom
+                vertical: false
+                icon: ''
+                name: Cycles
+              - type: tile
+                entity: binary_sensor.deye_bms_2_status_heating
+                features_position: bottom
+                vertical: false
+                name: Heating
+                icon: ''
+            columns: 2
+            grid_options:
+              columns: 12
+              rows: 2
+          - square: false
+            type: grid
+            cards:
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: binary_sensor.bms_6_charging_allowed
+                name: Charging
+                show_entity_picture: false
+                hide_state: false
+                icon: mdi:arrow-top-right
+              - type: tile
+                entity: binary_sensor.bms_6_discharging_allowed
+                features_position: bottom
+                vertical: false
+                name: Discharging
+                icon: mdi:arrow-bottom-right
+              - type: tile
+                entity: binary_sensor.bms_6_equalizing
+                features_position: bottom
+                vertical: false
+                name: Balancing
+                icon: mdi:scale-balance
+              - type: tile
+                features_position: bottom
+                vertical: false
+                entity: sensor.bms_6_total_voltage
+                show_entity_picture: false
+                hide_state: false
+                icon: ''
+                state_content: state
+                name: Voltage
+              - type: tile
+                entity: sensor.bms_6_current
+                features_position: bottom
+                vertical: false
+                name: Current
+                icon: ''
+              - type: tile
+                entity: sensor.bms_6_power
+                features_position: bottom
+                vertical: false
+                name: Power
+                icon: ''
+          - graph: line
+            type: sensor
+            entity: sensor.deye_bms_2_cell_delta_voltage
+            detail: 2
+            name: Delta
+            icon: mdi:scale-unbalanced
+            limits: {}
+            hours_to_show: 12
+            grid_options:
+              columns: 6
+              rows: 2
+          - show_name: true
+            show_icon: false
+            show_state: true
+            type: glance
+            entities:
+              - entity: sensor.bms_6_max_cell_voltage
+                name: Max
+              - entity: sensor.bms_6_min_cell_voltage
+                name: Min
+              - entity: sensor.bms_6_max_temperature
+                name: Max
+              - entity: sensor.bms_6_min_temperature
+                name: Min
+            grid_options:
+              columns: 6
+              rows: 2
+            columns: 2
+        column_span: 1
+    cards: []
+  - title: Shunt
+    type: sections
+    max_columns: 6
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Shunt 1 (JKBMS 1)
+            heading_style: title
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_1_voltage
+            detail: 2
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+            name: Voltage
+            hours_to_show: 8
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_1_state_of_charge
+            detail: 2
+            name: SoC
+            hours_to_show: 8
+          - type: gauge
+            entity: sensor.shunt_1_current
+            needle: true
+            severity:
+              green: 0
+              yellow: -250
+              red: -500
+            max: 500
+            min: -500
+            name: Current
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: gauge
+            entity: sensor.shunt_1_power
+            needle: true
+            severity:
+              green: 0
+              yellow: -2500
+              red: -5000
+            max: 5000
+            min: -5000
+            name: Power
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: entity-filter
+            entities:
+              - entity: sensor.shunt_1_voltage
+                name: Shunt 1 Voltage
+              - entity: sensor.shunt_1_current
+                name: Shunt 1 Current
+              - entity: sensor.shunt_1_power
+                name: Shunt 1 Power
+              - entity: sensor.shunt_1_state_of_charge
+                name: Shunt 1 SoC
+            conditions:
+              - condition: state
+                state_not: unavailable
+          - type: entities
+            entities:
+              - entity: switch.shunt_1_combine_enabled
+                name: Shunt 1 Combine enabled
+              - entity: binary_sensor.shunt_1_can_be_combined
+                name: Shunt 1 Can be combined
+              - entity: sensor.shunt_1_state
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: Shunt 2 (JKBMS 2)
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_2_voltage
+            detail: 2
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+            name: Voltage
+            hours_to_show: 8
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_2_state_of_charge
+            detail: 2
+            name: SoC
+            hours_to_show: 8
+          - type: gauge
+            entity: sensor.shunt_2_current
+            needle: true
+            severity:
+              green: 0
+              yellow: -250
+              red: -500
+            max: 500
+            min: -500
+            name: Current
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: gauge
+            entity: sensor.shunt_2_power
+            needle: true
+            severity:
+              green: 0
+              yellow: -2500
+              red: -5000
+            max: 5000
+            min: -5000
+            name: Power
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: entity-filter
+            entities:
+              - entity: sensor.shunt_2_voltage
+                name: Shunt 2 Voltage
+              - entity: sensor.shunt_2_current
+                name: Shunt 2 Current
+              - entity: sensor.shunt_2_power
+                name: Shunt 2 Power
+              - entity: sensor.shunt_2_state_of_charge
+                name: Shunt 2 SoC
+            conditions:
+              - condition: state
+                state_not: unavailable
+          - type: entities
+            entities:
+              - entity: switch.shunt_2_combine_enabled
+                name: Shunt 2 Combine enabled
+              - entity: binary_sensor.shunt_2_can_be_combined
+                name: Shunt 2 Can be combined
+              - entity: sensor.shunt_2_state
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: Shunt 3 (Basen 1)
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_3_voltage
+            detail: 2
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+            name: Voltage
+            hours_to_show: 8
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_3_state_of_charge
+            detail: 2
+            name: SoC
+            hours_to_show: 8
+          - type: gauge
+            entity: sensor.shunt_3_current
+            needle: true
+            severity:
+              green: 0
+              yellow: -250
+              red: -500
+            max: 500
+            min: -500
+            name: Current
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: gauge
+            entity: sensor.shunt_3_power
+            needle: true
+            severity:
+              green: 0
+              yellow: -2500
+              red: -5000
+            max: 5000
+            min: -5000
+            name: Power
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: entity-filter
+            entities:
+              - entity: sensor.shunt_3_voltage
+                name: Shunt 3 Voltage
+              - entity: sensor.shunt_3_current
+                name: Shunt 3 Current
+              - entity: sensor.shunt_3_power
+                name: Shunt 3 Power
+              - entity: sensor.shunt_3_state_of_charge
+                name: Shunt 3 SoC
+            conditions:
+              - condition: state
+                state_not: unavailable
+          - type: entities
+            entities:
+              - entity: switch.shunt_3_combine_enabled
+                name: Shunt 3 Combine enabled
+              - entity: binary_sensor.shunt_3_can_be_combined
+                name: Shunt 3 Can be combined
+              - entity: sensor.shunt_3_state
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: Shunt 4 (Basen 2)
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_4_voltage
+            detail: 2
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+            name: Voltage
+            hours_to_show: 8
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_4_state_of_charge
+            detail: 2
+            name: SoC
+            hours_to_show: 8
+          - type: gauge
+            entity: sensor.shunt_4_current
+            needle: true
+            severity:
+              green: 0
+              yellow: -250
+              red: -500
+            max: 500
+            min: -500
+            name: Current
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: gauge
+            entity: sensor.shunt_4_power
+            needle: true
+            severity:
+              green: 0
+              yellow: -2500
+              red: -5000
+            max: 5000
+            min: -5000
+            name: Power
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: entity-filter
+            entities:
+              - entity: sensor.shunt_4_voltage
+                name: Shunt 4 Voltage
+              - entity: sensor.shunt_4_current
+                name: Shunt 4 Current
+              - entity: sensor.shunt_4_power
+                name: Shunt 4 Power
+              - entity: sensor.shunt_4_state_of_charge
+                name: Shunt 4 SoC
+            conditions:
+              - condition: state
+                state_not: unavailable
+          - type: entities
+            entities:
+              - entity: switch.shunt_4_combine_enabled
+                name: Shunt 4 Combine enabled
+              - entity: binary_sensor.shunt_4_can_be_combined
+                name: Shunt 4 Can be combined
+              - entity: sensor.shunt_4_state
+        column_span: 1
+      - type: grid
+        cards:
+          - type: heading
+            heading: Shunt 5 (Deye)
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_5_voltage
+            detail: 2
+            layout_options:
+              grid_columns: 2
+              grid_rows: 2
+            name: Voltage
+            hours_to_show: 8
+          - graph: line
+            type: sensor
+            entity: sensor.shunt_5_state_of_charge
+            detail: 2
+            name: SoC
+            hours_to_show: 8
+          - type: gauge
+            entity: sensor.shunt_5_current
+            needle: true
+            severity:
+              green: 0
+              yellow: -250
+              red: -500
+            max: 500
+            min: -500
+            name: Current
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: gauge
+            entity: sensor.shunt_5_power
+            needle: true
+            severity:
+              green: 0
+              yellow: -2500
+              red: -5000
+            max: 5000
+            min: -5000
+            name: Power
+            layout_options:
+              grid_columns: 2
+              grid_rows: 3
+          - type: entity-filter
+            entities:
+              - entity: sensor.shunt_5_voltage
+                name: Shunt 5 Voltage
+              - entity: sensor.shunt_5_current
+                name: Shunt 5 Current
+              - entity: sensor.shunt_5_power
+                name: Shunt 5 Power
+              - entity: sensor.shunt_5_state_of_charge
+                name: Shunt 5 SoC
+            conditions:
+              - condition: state
+                state_not: unavailable
+          - type: entities
+            entities:
+              - entity: switch.shunt_5_combine_enabled
+                name: Shunt 5 Combine enabled
+              - entity: binary_sensor.shunt_5_can_be_combined
+                name: Shunt 5 Can be combined
+              - entity: sensor.shunt_5_state
+        column_span: 1
+    cards: []
+  - title: Control
+    path: control
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Battery
+            heading_style: title
+            icon: mdi:battery-sync
+            badges:
+              - type: entity
+                entity: sensor.yambms_charging_status
+                show_state: true
+                show_icon: true
+              - type: entity
+                entity: binary_sensor.yambms_requested_force_charge
+                show_state: false
+                show_icon: true
+                color: orange
+                visibility:
+                  - condition: state
+                    entity: binary_sensor.yambms_requested_force_charge
+                    state: 'on'
+          - type: tile
+            entity: switch.yambms_charge_enabled
+            name: Charge
+            features_position: inline
+            features:
+              - type: toggle
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: switch.yambms_discharge_enabled
+            name: Discharge
+            features_position: inline
+            features:
+              - type: toggle
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.yambms_charging_allowed
+            name: Charging allowed
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: binary_sensor.yambms_discharging_allowed
+            name: Discharging allowed
+            grid_options:
+              columns: 6
+          - type: heading
+            heading: Force charge
+            heading_style: subtitle
+          - type: tile
+            entity: switch.yambms_request_force_charge
+            name: Request force charge
+            features_position: inline
+            features:
+              - type: toggle
+          - type: tile
+            entity: number.yambms_request_force_charge_start_soc
+            name: Start SoC
+            features:
+              - type: numeric-input
+                style: buttons
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: number.yambms_request_force_charge_stop_soc
+            name: Stop SoC
+            features:
+              - type: numeric-input
+                style: buttons
+            grid_options:
+              columns: 6
+          - type: heading
+            heading: One-shot
+            heading_style: subtitle
+          - type: tile
+            entity: switch.yambms_force_bulk
+            name: Force bulk
+            features_position: inline
+            features:
+              - type: toggle
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: switch.yambms_force_float
+            name: Force float
+            features_position: inline
+            features:
+              - type: toggle
+            grid_options:
+              columns: 6
+      - type: grid
+        cards:
+          - type: heading
+            heading: Charging
+            heading_style: title
+            icon: mdi:ev-station
+            tap_action:
+              action: navigate
+              navigation_path: /pv-yambms/charging-setup
+            badges:
+              - type: entity
+                entity: sensor.yambms_charging_instruction
+                show_state: true
+                show_icon: true
+          - type: tile
+            entity: sensor.yambms_requested_charge_voltage
+            name: CVL
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.yambms_requested_discharge_voltage
+            name: Discharge V
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.yambms_requested_charge_current
+            name: CCL
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.yambms_requested_discharge_current
+            name: DCL
+            grid_options:
+              columns: 6
+          - type: entities
+            entities:
+              - entity: sensor.yambms_ccl_derating_reason
+                name: CCL limited by
+              - entity: sensor.yambms_dcl_derating_reason
+                name: DCL limited by
+          - type: heading
+            heading: Auto EOC
+            heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.yambms_auto_eoc_status
+                show_state: true
+                show_icon: false
+                visibility:
+                  - condition: state
+                    entity: switch.yambms_automatic_eoc_current
+                    state: 'on'
+          - type: tile
+            entity: switch.yambms_automatic_eoc_current
+            name: Auto EOC
+            features_position: inline
+            features:
+              - type: toggle
+          - type: tile
+            entity: number.yambms_auto_eoc_target_hour
+            name: Full by (hour)
+            features:
+              - type: numeric-input
+                style: buttons
+            grid_options:
+              columns: 6
+            visibility:
+              - condition: state
+                entity: switch.yambms_automatic_eoc_current
+                state: 'on'
+          - type: tile
+            entity: sensor.yambms_auto_eoc_current
+            name: Required current
+            grid_options:
+              columns: 6
+            visibility:
+              - condition: state
+                entity: switch.yambms_automatic_eoc_current
+                state: 'on'
+          - type: heading
+            heading: Auto SoC Limit
+            heading_style: subtitle
+            badges:
+              - type: entity
+                entity: sensor.yambms_auto_soc_limit_status
+                show_state: true
+                show_icon: false
+                visibility:
+                  - condition: state
+                    entity: switch.yambms_automatic_soc_limit
+                    state: 'on'
+          - type: tile
+            entity: switch.yambms_automatic_soc_limit
+            name: Auto SoC Limit
+            features_position: inline
+            features:
+              - type: toggle
+          - type: tile
+            entity: number.yambms_auto_soc_limit
+            name: SoC limit
+            features:
+              - type: numeric-input
+                style: buttons
+            grid_options:
+              columns: 6
+            visibility:
+              - condition: state
+                entity: switch.yambms_automatic_soc_limit
+                state: 'on'
+          - type: tile
+            entity: select.yambms_auto_soc_limit_mode
+            name: Mode
+            grid_options:
+              columns: 6
+            visibility:
+              - condition: state
+                entity: switch.yambms_automatic_soc_limit
+                state: 'on'
+          - type: heading
+            heading: Charging setup
+            heading_style: subtitle
+            icon: mdi:cog
+            tap_action:
+              action: navigate
+              navigation_path: /pv-yambms/charging-setup
+      - type: grid
+        cards:
+          - type: heading
+            heading: Heating
+            heading_style: title
+            icon: mdi:radiator
+            tap_action:
+              action: navigate
+              navigation_path: /pv-yambms/heating-setup
+            badges:
+              - type: entity
+                entity: sensor.yambms_heating_charge_start
+                show_state: true
+                show_icon: true
+          - type: tile
+            entity: switch.yambms_auto_heating
+            name: Auto Heating
+            features_position: inline
+            features:
+              - type: toggle
+          - type: entities
+            state_color: true
+            entities:
+              - type: custom:multiple-entity-row
+                entity: sensor.bms_1_heating_status
+                name: JK-BMS 1
+                secondary_info:
+                  entity: sensor.bms_1_heating_reason
+                  name: false
+                entities:
+                  - entity: sensor.bms_1_heating_planned_start
+                    name: Start
+                    format: time
+                  - entity: binary_sensor.bms_1_heater
+                    name: Heater
+              - type: custom:multiple-entity-row
+                entity: sensor.bms_2_heating_status
+                name: JK-BMS 2
+                secondary_info:
+                  entity: sensor.bms_2_heating_reason
+                  name: false
+                entities:
+                  - entity: sensor.bms_2_heating_planned_start
+                    name: Start
+                    format: time
+                  - entity: binary_sensor.bms_2_heater
+                    name: Heater
+              - type: custom:multiple-entity-row
+                entity: sensor.bms_3_heating_status
+                name: Basen 1
+                secondary_info:
+                  entity: sensor.bms_3_heating_reason
+                  name: false
+                entities:
+                  - entity: sensor.bms_3_heating_planned_start
+                    name: Start
+                    format: time
+                  - entity: binary_sensor.bms_3_heater
+                    name: Heater
+              - type: custom:multiple-entity-row
+                entity: sensor.bms_4_heating_status
+                name: Basen 2
+                secondary_info:
+                  entity: sensor.bms_4_heating_reason
+                  name: false
+                entities:
+                  - entity: sensor.bms_4_heating_planned_start
+                    name: Start
+                    format: time
+                  - entity: binary_sensor.bms_4_heater
+                    name: Heater
+          - type: tile
+            entity: binary_sensor.heater_node_1_online_status
+            name: Heater node 1 offline
+            color: red
+            visibility:
+              - condition: state
+                entity: binary_sensor.heater_node_1_online_status
+                state_not: 'on'
+          - type: tile
+            entity: binary_sensor.heater_node_1_watchdog_tripped
+            name: Heater node 1 watchdog tripped
+            color: red
+            visibility:
+              - condition: state
+                entity: binary_sensor.heater_node_1_watchdog_tripped
+                state: 'on'
+          - type: heading
+            heading: Heating setup
+            heading_style: subtitle
+            icon: mdi:cog
+            tap_action:
+              action: navigate
+              navigation_path: /pv-yambms/heating-setup
+          - type: heading
+            heading: Balancer
+            heading_style: title
+            icon: mdi:scale-balance
+          - type: entities
+            state_color: true
+            entities:
+              - entity: switch.yambms_auto_balancer
+                name: Auto balancer
+              - type: custom:multiple-entity-row
+                entity: sensor.bms_1_auto_balancer_status
+                name: JK 1
+                entities:
+                  - entity: switch.bms_1_balance_switch
+                    name: JK 1
+              - type: custom:multiple-entity-row
+                entity: sensor.bms_2_auto_balancer_status
+                name: JK 2
+                entities:
+                  - entity: switch.bms_2_balance_switch
+                    name: JK 2
+              - type: custom:multiple-entity-row
+                entity: sensor.bms_3_auto_balancer_status
+                name: Basen 1
+                entities:
+                  - entity: switch.balancer_3_balance_switch
+                    name: NEEY 1
+              - type: custom:multiple-entity-row
+                entity: sensor.bms_4_auto_balancer_status
+                name: Basen 2
+                entities:
+                  - entity: switch.balancer_4_balance_switch
+                    name: NEEY 2
+          - type: heading
+            heading: System
+            heading_style: subtitle
+            icon: mdi:chip
+            tap_action:
+              action: navigate
+              navigation_path: /pv-yambms/system
+  - title: Charging setup
+    path: charging-setup
+    subview: true
+    back_path: /pv-yambms/control
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Charge voltages
+            icon: mdi:flash-triangle
+          - type: entities
+            entities:
+              - entity: number.yambms_bulk_voltage
+                name: Bulk voltage
+              - entity: number.yambms_float_voltage
+                name: Float voltage
+              - entity: number.yambms_charger_offset_v
+                name: Charger offset
+              - entity: select.yambms_cut_off_cell_voltage
+                name: Cut-off cell voltage
+              - entity: switch.yambms_float_charge_enabled
+                name: Float charge enabled
+              - entity: switch.yambms_eoc_timer_enabled
+                name: EOC timer enabled
+          - type: heading
+            heading: ReBulk
+            heading_style: subtitle
+          - type: entities
+            entities:
+              - entity: number.yambms_rebulk_soc
+                name: Rebulk SoC
+              - entity: number.yambms_rebulk_v
+                name: Rebulk voltage
+              - entity: number.yambms_rebulk_days
+                name: Rebulk days
+          - type: heading
+            heading: Auto CVL
+            heading_style: subtitle
+          - type: entities
+            entities:
+              - entity: switch.yambms_automatic_charge_voltage
+                name: Automatic charge voltage
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_charge_voltage
+                    state: 'on'
+                row:
+                  entity: sensor.yambms_auto_cvl
+                  name: Auto CVL
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_charge_voltage
+                    state: 'on'
+                row:
+                  entity: sensor.yambms_auto_cvl_delta
+                  name: Auto CVL delta
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_charge_voltage
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_cvl_boost_charge_v
+                  name: Boost charge V
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_charge_voltage
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_cvl_kp_term
+                  name: Kp term
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_charge_voltage
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_cvl_ki_term
+                  name: Ki term
+          - type: heading
+            heading: Auto Float
+            heading_style: subtitle
+          - type: entities
+            entities:
+              - entity: select.yambms_automatic_float_voltage
+                name: Automatic float voltage
+              - type: conditional
+                conditions:
+                  - entity: select.yambms_automatic_float_voltage
+                    state_not: Disabled
+                row:
+                  entity: sensor.yambms_auto_float_voltage
+                  name: Auto float voltage
+              - type: conditional
+                conditions:
+                  - entity: select.yambms_automatic_float_voltage
+                    state_not: Disabled
+                row:
+                  entity: sensor.yambms_auto_float_voltage_delta
+                  name: Auto float delta
+              - type: conditional
+                conditions:
+                  - entity: select.yambms_automatic_float_voltage
+                    state_not: Disabled
+                row:
+                  entity: number.yambms_auto_float_update_interval
+                  name: Update interval
+              - type: conditional
+                conditions:
+                  - entity: select.yambms_automatic_float_voltage
+                    state_not: Disabled
+                row:
+                  entity: number.yambms_auto_float_voltage_step
+                  name: Voltage step
+      - type: grid
+        cards:
+          - type: heading
+            heading: Current limits
+            icon: mdi:current-dc
+          - type: entities
+            entities:
+              - entity: number.yambms_max_requested_charge_current
+                name: Max charge current (%)
+              - entity: sensor.yambms_max_charge_current
+                name: Max charge current
+              - entity: number.yambms_max_requested_discharge_current
+                name: Max discharge current (%)
+              - entity: sensor.yambms_max_discharge_current
+                name: Max discharge current
+              - entity: number.yambms_max_charge_c_rate
+                name: Max charge C-rate
+              - entity: number.yambms_max_discharge_c_rate
+                name: Max discharge C-rate
+              - entity: switch.yambms_temperature_based_current_limitation
+                name: Temperature-based limitation
+              - entity: switch.yambms_automatic_charge_current
+                name: Automatic charge current
+              - entity: switch.yambms_automatic_discharge_current
+                name: Automatic discharge current
+          - type: heading
+            heading: Auto CCL current taper
+            heading_style: subtitle
+          - type: entities
+            entities:
+              - entity: switch.yambms_auto_ccl_current_taper
+                name: Current taper
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_ccl_current_taper
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_ccl_ct_knee_voltage
+                  name: Knee voltage
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_ccl_current_taper
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_ccl_ct_knee_c_rate
+                  name: Knee C-rate
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_ccl_current_taper
+                    state: 'on'
+                row:
+                  entity: sensor.yambms_auto_ccl_ct_knee_amps
+                  name: Knee amps
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_ccl_current_taper
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_ccl_ct_bulk_c_rate
+                  name: Bulk C-rate
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_ccl_current_taper
+                    state: 'on'
+                row:
+                  entity: sensor.yambms_auto_ccl_ct_bulk_amps
+                  name: Bulk amps
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_ccl_current_taper
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_ccl_ct_balance_current
+                  name: Balance current
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_ccl_current_taper
+                    state: 'on'
+                row:
+                  entity: sensor.yambms_auto_ccl_ct_voltage
+                  name: Taper voltage
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_ccl_current_taper
+                    state: 'on'
+                row:
+                  entity: sensor.yambms_auto_ccl_ct_delta
+                  name: Taper delta
+          - type: heading
+            heading: Auto SoC Limit
+            heading_style: subtitle
+          - type: entities
+            entities:
+              - entity: switch.yambms_automatic_soc_limit
+                name: Automatic SoC limit
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_soc_limit
+                    state: 'on'
+                row:
+                  entity: sensor.yambms_auto_soc_limit_status
+                  name: Status
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_soc_limit
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_soc_limit
+                  name: SoC limit
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_soc_limit
+                    state: 'on'
+                row:
+                  entity: select.yambms_auto_soc_limit_mode
+                  name: Mode
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_soc_limit
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_soc_limit_hysteresis
+                  name: Hysteresis
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_soc_limit
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_soc_limit_ccl
+                  name: CCL at limit
+      - type: grid
+        cards:
+          - type: heading
+            heading: Auto EOC
+            icon: mdi:timer-sand
+          - type: entities
+            entities:
+              - entity: switch.yambms_automatic_eoc_current
+                name: Automatic EOC current
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_eoc_current
+                    state: 'on'
+                row:
+                  type: custom:multiple-entity-row
+                  entity: number.yambms_auto_eoc_start_hour
+                  name: Window start
+                  show_state: false
+                  entities:
+                    - entity: number.yambms_auto_eoc_start_hour
+                      name: Hour
+                    - entity: number.yambms_auto_eoc_start_minute
+                      name: Minute
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_eoc_current
+                    state: 'on'
+                row:
+                  type: custom:multiple-entity-row
+                  entity: number.yambms_auto_eoc_target_hour
+                  name: Target (full by)
+                  show_state: false
+                  entities:
+                    - entity: number.yambms_auto_eoc_target_hour
+                      name: Hour
+                    - entity: number.yambms_auto_eoc_target_minute
+                      name: Minute
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_eoc_current
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_eoc_correction
+                  name: Current correction
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_eoc_current
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_eoc_capacity_modifier
+                  name: Capacity modifier
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_eoc_current
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_eoc_increase_stop_hours
+                  name: Stop increase (hours before)
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_automatic_eoc_current
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_eoc_increase_stop_soc
+                  name: Stop increase (SoC)
+          - type: heading
+            heading: Auto Balancer
+            heading_style: subtitle
+          - type: entities
+            entities:
+              - entity: switch.yambms_auto_balancer
+                name: Auto balancer
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_balancer
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_balancer_stop_current
+                  name: Stop current
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_balancer
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_balancer_resume_current
+                  name: Resume current
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_balancer
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_balancer_resume_delay
+                  name: Resume delay
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_balancer
+                    state: 'on'
+                row:
+                  entity: number.yambms_auto_balancer_active_voltage
+                  name: Active voltage
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_balancer
+                    state: 'on'
+                row:
+                  entity: binary_sensor.bms_1_auto_balancer_allowed
+                  name: JK 1 allowed
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_balancer
+                    state: 'on'
+                row:
+                  entity: binary_sensor.bms_2_auto_balancer_allowed
+                  name: JK 2 allowed
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_balancer
+                    state: 'on'
+                row:
+                  entity: binary_sensor.bms_3_auto_balancer_allowed
+                  name: Basen 1 allowed
+              - type: conditional
+                conditions:
+                  - entity: switch.yambms_auto_balancer
+                    state: 'on'
+                row:
+                  entity: binary_sensor.bms_4_auto_balancer_allowed
+                  name: Basen 2 allowed
+  - title: Heating setup
+    path: heating-setup
+    subview: true
+    back_path: /pv-yambms/control
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Pack modes
+            icon: mdi:radiator
+          - type: tile
+            entity: select.bms_1_heating_mode
+            name: JK-BMS 1 (Pad Out 1)
+            features:
+              - type: select-options
+          - type: tile
+            entity: select.bms_2_heating_mode
+            name: JK-BMS 2 (Pad Out 2)
+            features:
+              - type: select-options
+          - type: tile
+            entity: select.bms_3_heating_mode
+            name: Basen 1 (BMS heater)
+            features:
+              - type: select-options
+          - type: tile
+            entity: select.bms_4_heating_mode
+            name: Basen 2 (BMS heater)
+            features:
+              - type: select-options
+      - type: grid
+        cards:
+          - type: heading
+            heading: Schedule
+            icon: mdi:clock-outline
+          - type: entities
+            entities:
+              - entity: sensor.yambms_heating_charge_start
+                name: Charge start
+              - entity: sensor.yambms_heating_charge_start_source
+                name: Charge start source
+              - entity: number.yambms_heating_charge_start_hour
+                name: Charge start hour (from HA)
+              - entity: number.yambms_heating_fallback_hour
+                name: Fallback hour
+              - entity: number.yambms_heating_start_margin
+                name: Start margin
+              - entity: number.yambms_heating_max_duration
+                name: Max duration
+              - entity: number.yambms_heating_min_soc
+                name: Min SoC
+              - entity: number.yambms_heating_current_threshold
+                name: Current threshold
+          - type: heading
+            heading: Heater node 1
+            heading_style: subtitle
+          - type: entities
+            state_color: true
+            entities:
+              - entity: binary_sensor.heater_node_1_online_status
+                name: Online
+              - entity: binary_sensor.heater_node_1_watchdog_tripped
+                name: Watchdog tripped
+      - type: grid
+        cards:
+          - type: heading
+            heading: Pack tuning
+            icon: mdi:tune-variant
+          - type: entities
+            title: JK-BMS 1
+            entities:
+              - entity: number.bms_1_heating_target_temperature
+                name: Target
+              - entity: number.bms_1_heating_hysteresis
+                name: Hysteresis
+              - entity: number.bms_1_heating_rate
+                name: Rate
+              - entity: number.bms_1_heating_overheat_limit
+                name: Overheat limit
+          - type: entities
+            title: JK-BMS 2
+            entities:
+              - entity: number.bms_2_heating_target_temperature
+                name: Target
+              - entity: number.bms_2_heating_hysteresis
+                name: Hysteresis
+              - entity: number.bms_2_heating_rate
+                name: Rate
+              - entity: number.bms_2_heating_overheat_limit
+                name: Overheat limit
+          - type: entities
+            title: Basen 1
+            entities:
+              - entity: number.bms_3_heating_target_temperature
+                name: Target
+              - entity: number.bms_3_heating_hysteresis
+                name: Hysteresis
+              - entity: number.bms_3_heating_rate
+                name: Rate
+              - entity: number.bms_3_heating_overheat_limit
+                name: Overheat limit
+          - type: entities
+            title: Basen 2
+            entities:
+              - entity: number.bms_4_heating_target_temperature
+                name: Target
+              - entity: number.bms_4_heating_hysteresis
+                name: Hysteresis
+              - entity: number.bms_4_heating_rate
+                name: Rate
+              - entity: number.bms_4_heating_overheat_limit
+                name: Overheat limit
+  - title: System
+    path: system
+    subview: true
+    back_path: /pv-yambms/control
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Inverter
+            icon: mdi:solar-power
+          - type: entities
+            state_color: true
+            entities:
+              - entity: select.yambms_canbus_1_inverter_brand
+                name: CANBUS 1 inverter brand
+              - entity: select.yambms_canbus_1_protocol
+                name: CANBUS 1 protocol
+              - entity: binary_sensor.yambms_inverter_communication_status
+                name: Inverter communication
+              - entity: binary_sensor.canbus_1_status
+                name: CANBUS 1 status
+              - entity: switch.canbus_1_inverter_heartbeat_monitoring
+                name: Heartbeat monitoring
+              - type: conditional
+                conditions:
+                  - entity: switch.canbus_1_inverter_heartbeat_monitoring
+                    state: 'on'
+                row:
+                  entity: sensor.canbus_1_inverter_heartbeat
+                  name: Inverter heartbeat
+      - type: grid
+        cards:
+          - type: heading
+            heading: Diagnostic
+            icon: mdi:stethoscope
+          - type: entities
+            entities:
+              - entity: sensor.yambms_last_complete_charge
+                name: Last complete charge
+              - entity: binary_sensor.yambms_board_online_status
+                name: ESP32 online
+              - entity: sensor.yambms_board_uptime
+                name: ESP32 uptime
+              - entity: sensor.yambms_board_esphome_version
+                name: ESPHome version
+              - entity: sensor.yambms_combiner_stall
+                name: Combiner stall
+              - entity: sensor.yambms_board_node_id_hash
+                name: Node ID hash
+              - entity: button.yambms_board_restart
+                name: ESP32 restart
+      - type: grid
+        cards:
+          - type: heading
+            heading: Debug
+            icon: mdi:bug
+          - type: entities
+            entities:
+              - entity: sensor.yambms_board_debug_heap_free_percent
+                name: Heap free (%)
+              - entity: sensor.yambms_board_debug_heap_free
+                name: Heap free
+              - entity: sensor.yambms_board_debug_heap_max_block_percent
+                name: Heap max block (%)
+              - entity: sensor.yambms_board_debug_heap_max_block
+                name: Heap max block
+              - entity: sensor.yambms_board_debug_loop_time
+                name: Loop time
+              - entity: sensor.yambms_board_debug_reset_reason
+                name: Reset reason
+  - type: sections
+    max_columns: 2
+    title: Balancing
+    path: jk-bms
+    sections:
+      - type: grid
+        cards:
+          - type: history-graph
+            entities:
+              - entity: sensor.jk_bms_1_cell_delta_voltage
+              - entity: sensor.jk_bms_2_cell_delta_voltage
+              - entity: sensor.basen_bms_1_cell_delta_voltage
+              - entity: sensor.basen_bms_2_cell_delta_voltage
+              - entity: sensor.deye_bms_1_cell_delta_voltage
+              - entity: sensor.deye_bms_2_cell_delta_voltage
+            hours_to_show: 3
+            grid_options:
+              columns: 24
+              rows: 8
+            title: Cell delta voltage
+          - type: history-graph
+            entities:
+              - entity: sensor.bms_1_max_cell_voltage
+              - entity: sensor.bms_2_max_cell_voltage
+              - entity: sensor.bms_3_max_cell_voltage
+              - entity: sensor.bms_4_max_cell_voltage
+              - entity: sensor.bms_5_max_cell_voltage
+              - entity: sensor.bms_6_max_cell_voltage
+            hours_to_show: 2
+            grid_options:
+              columns: 24
+              rows: 8
+            title: Max. cell voltage
+        column_span: 2
+      - cards:
+          - type: heading
+            heading: Verlauf
+          - title: Basen 1
+            type: history-graph
+            hours_to_show: 1
+            entities:
+              - sensor.basen_bms_1_cell_voltage_01
+              - sensor.basen_bms_1_cell_voltage_02
+              - sensor.basen_bms_1_cell_voltage_03
+              - sensor.basen_bms_1_cell_voltage_04
+              - sensor.basen_bms_1_cell_voltage_05
+              - sensor.basen_bms_1_cell_voltage_06
+              - sensor.basen_bms_1_cell_voltage_07
+              - sensor.basen_bms_1_cell_voltage_08
+              - sensor.basen_bms_1_cell_voltage_09
+              - sensor.basen_bms_1_cell_voltage_10
+              - sensor.basen_bms_1_cell_voltage_11
+              - sensor.basen_bms_1_cell_voltage_12
+              - sensor.basen_bms_1_cell_voltage_13
+              - sensor.basen_bms_1_cell_voltage_14
+              - sensor.basen_bms_1_cell_voltage_15
+              - sensor.basen_bms_1_cell_voltage_16
+          - title: Basen 2
+            type: history-graph
+            hours_to_show: 1
+            entities:
+              - sensor.basen_bms_2_cell_voltage_01
+              - sensor.basen_bms_2_cell_voltage_02
+              - sensor.basen_bms_2_cell_voltage_03
+              - sensor.basen_bms_2_cell_voltage_04
+              - sensor.basen_bms_2_cell_voltage_05
+              - sensor.basen_bms_2_cell_voltage_06
+              - sensor.basen_bms_2_cell_voltage_07
+              - sensor.basen_bms_2_cell_voltage_08
+              - sensor.basen_bms_2_cell_voltage_09
+              - sensor.basen_bms_2_cell_voltage_10
+              - sensor.basen_bms_2_cell_voltage_11
+              - sensor.basen_bms_2_cell_voltage_12
+              - sensor.basen_bms_2_cell_voltage_13
+              - sensor.basen_bms_2_cell_voltage_14
+              - sensor.basen_bms_2_cell_voltage_15
+              - sensor.basen_bms_2_cell_voltage_16
+          - title: JK-BMS 1
+            type: history-graph
+            hours_to_show: 1
+            entities:
+              - sensor.jk_bms_1_cell_voltage_01
+              - sensor.jk_bms_1_cell_voltage_02
+              - sensor.jk_bms_1_cell_voltage_03
+              - sensor.jk_bms_1_cell_voltage_04
+              - sensor.jk_bms_1_cell_voltage_05
+              - sensor.jk_bms_1_cell_voltage_06
+              - sensor.jk_bms_1_cell_voltage_07
+              - sensor.jk_bms_1_cell_voltage_08
+              - sensor.jk_bms_1_cell_voltage_09
+              - sensor.jk_bms_1_cell_voltage_10
+              - sensor.jk_bms_1_cell_voltage_11
+              - sensor.jk_bms_1_cell_voltage_12
+              - sensor.jk_bms_1_cell_voltage_13
+              - sensor.jk_bms_1_cell_voltage_14
+              - sensor.jk_bms_1_cell_voltage_15
+              - sensor.jk_bms_1_cell_voltage_16
+          - title: JK-BMS 2
+            type: history-graph
+            hours_to_show: 1
+            entities:
+              - sensor.jk_bms_2_cell_voltage_01
+              - sensor.jk_bms_2_cell_voltage_02
+              - sensor.jk_bms_2_cell_voltage_03
+              - sensor.jk_bms_2_cell_voltage_04
+              - sensor.jk_bms_2_cell_voltage_05
+              - sensor.jk_bms_2_cell_voltage_06
+              - sensor.jk_bms_2_cell_voltage_07
+              - sensor.jk_bms_2_cell_voltage_08
+              - sensor.jk_bms_2_cell_voltage_09
+              - sensor.jk_bms_2_cell_voltage_10
+              - sensor.jk_bms_2_cell_voltage_11
+              - sensor.jk_bms_2_cell_voltage_12
+              - sensor.jk_bms_2_cell_voltage_13
+              - sensor.jk_bms_2_cell_voltage_14
+              - sensor.jk_bms_2_cell_voltage_15
+              - sensor.jk_bms_2_cell_voltage_16
+        column_span: 2
+      - type: grid
+        cards:
+          - type: heading
+            heading: JK-BMS
+            heading_style: title
+          - type: custom:plotly-graph
+            raw_plotly_config: true
+            hours_to_show: 2h
+            defaults:
+              entity:
+                internal: true
+                filters:
+                  - resample: 1m
+                fn: |
+                  $ex {
+                      vars.data.push(ys);
+                      vars.xs = xs;
+                   }
+            fn: $ex vars.data = []
+            layout:
+              height: 400
+              margin:
+                t: 0
+                l: 0
+                r: 90
+                b: 0
+              scene:
+                camera:
+                  eye:
+                    x: 2
+                    'y': 2
+                    z: 2
+                xaxis:
+                  title: Hour of Day
+                  tickformat: '%H:%M:%S'
+                yaxis:
+                  title: JK-BMS 1
+                  tickmode: linear
+                  dtick: 1
+                zaxis:
+                  title: V
+            entities:
+              - entity: sensor.jk_bms_1_cell_voltage_01
+              - entity: sensor.jk_bms_1_cell_voltage_02
+              - entity: sensor.jk_bms_1_cell_voltage_03
+              - entity: sensor.jk_bms_1_cell_voltage_04
+              - entity: sensor.jk_bms_1_cell_voltage_05
+              - entity: sensor.jk_bms_1_cell_voltage_06
+              - entity: sensor.jk_bms_1_cell_voltage_07
+              - entity: sensor.jk_bms_1_cell_voltage_08
+              - entity: sensor.jk_bms_1_cell_voltage_09
+              - entity: sensor.jk_bms_1_cell_voltage_10
+              - entity: sensor.jk_bms_1_cell_voltage_11
+              - entity: sensor.jk_bms_1_cell_voltage_12
+              - entity: sensor.jk_bms_1_cell_voltage_13
+              - entity: sensor.jk_bms_1_cell_voltage_14
+              - entity: sensor.jk_bms_1_cell_voltage_15
+              - entity: sensor.jk_bms_1_cell_voltage_16
+              - entity: ''
+                internal: false
+                type: surface
+                x: $ex vars.xs
+                'y': $ex vars.data.map((_,i)=>i)
+                z: $ex vars.data
+          - type: custom:plotly-graph
+            raw_plotly_config: true
+            hours_to_show: 2h
+            defaults:
+              entity:
+                internal: true
+                filters:
+                  - resample: 1m
+                fn: |
+                  $ex {
+                      vars.data.push(ys);
+                      vars.xs = xs;
+                   }
+            fn: $ex vars.data = []
+            layout:
+              height: 400
+              margin:
+                t: 0
+                l: 0
+                r: 90
+                b: 0
+              scene:
+                camera:
+                  eye:
+                    x: 2
+                    'y': 2
+                    z: 2
+                xaxis:
+                  title: Hour of Day
+                  tickformat: '%H:%M:%S'
+                yaxis:
+                  title: JK-BMS 2
+                  tickmode: linear
+                  dtick: 1
+                zaxis:
+                  title: V
+            entities:
+              - entity: sensor.jk_bms_2_cell_voltage_01
+              - entity: sensor.jk_bms_2_cell_voltage_02
+              - entity: sensor.jk_bms_2_cell_voltage_03
+              - entity: sensor.jk_bms_2_cell_voltage_04
+              - entity: sensor.jk_bms_2_cell_voltage_05
+              - entity: sensor.jk_bms_2_cell_voltage_06
+              - entity: sensor.jk_bms_2_cell_voltage_07
+              - entity: sensor.jk_bms_2_cell_voltage_08
+              - entity: sensor.jk_bms_2_cell_voltage_09
+              - entity: sensor.jk_bms_2_cell_voltage_10
+              - entity: sensor.jk_bms_2_cell_voltage_11
+              - entity: sensor.jk_bms_2_cell_voltage_12
+              - entity: sensor.jk_bms_2_cell_voltage_13
+              - entity: sensor.jk_bms_2_cell_voltage_14
+              - entity: sensor.jk_bms_2_cell_voltage_15
+              - entity: sensor.jk_bms_2_cell_voltage_16
+              - entity: ''
+                internal: false
+                type: surface
+                x: $ex vars.xs
+                'y': $ex vars.data.map((_,i)=>i)
+                z: $ex vars.data
+        column_span: 2
+      - type: grid
+        cards:
+          - type: heading
+            heading: Basen BMS
+            heading_style: title
+          - type: custom:plotly-graph
+            raw_plotly_config: true
+            hours_to_show: 2h
+            defaults:
+              entity:
+                internal: true
+                filters:
+                  - resample: 1m
+                fn: |
+                  $ex {
+                      vars.data.push(ys);
+                      vars.xs = xs;
+                   }
+            fn: $ex vars.data = []
+            layout:
+              height: 400
+              margin:
+                t: 0
+                l: 0
+                r: 90
+                b: 0
+              scene:
+                camera:
+                  eye:
+                    x: 2
+                    'y': 2
+                    z: 2
+                xaxis:
+                  title: Hour of Day
+                  tickformat: '%H:%M:%S'
+                yaxis:
+                  title: Basen 1
+                  tickmode: linear
+                  dtick: 1
+                zaxis:
+                  title: V
+            entities:
+              - entity: sensor.neey_1_cell_voltage_01
+              - entity: sensor.neey_1_cell_voltage_02
+              - entity: sensor.neey_1_cell_voltage_03
+              - entity: sensor.neey_1_cell_voltage_04
+              - entity: sensor.neey_1_cell_voltage_05
+              - entity: sensor.neey_1_cell_voltage_06
+              - entity: sensor.neey_1_cell_voltage_07
+              - entity: sensor.neey_1_cell_voltage_08
+              - entity: sensor.neey_1_cell_voltage_09
+              - entity: sensor.neey_1_cell_voltage_10
+              - entity: sensor.neey_1_cell_voltage_11
+              - entity: sensor.neey_1_cell_voltage_12
+              - entity: sensor.neey_1_cell_voltage_13
+              - entity: sensor.neey_1_cell_voltage_14
+              - entity: sensor.neey_1_cell_voltage_15
+              - entity: sensor.neey_1_cell_voltage_16
+              - entity: ''
+                internal: false
+                type: surface
+                x: $ex vars.xs
+                'y': $ex vars.data.map((_,i)=>i)
+                z: $ex vars.data
+          - type: custom:plotly-graph
+            raw_plotly_config: true
+            hours_to_show: 2h
+            defaults:
+              entity:
+                internal: true
+                filters:
+                  - resample: 1m
+                fn: |
+                  $ex {
+                      vars.data.push(ys);
+                      vars.xs = xs;
+                   }
+            fn: $ex vars.data = []
+            layout:
+              height: 400
+              margin:
+                t: 0
+                l: 0
+                r: 90
+                b: 0
+              scene:
+                camera:
+                  eye:
+                    x: 2
+                    'y': 2
+                    z: 2
+                xaxis:
+                  title: Hour of Day
+                  tickformat: '%H:%M:%S'
+                yaxis:
+                  title: Basen 2
+                  tickmode: linear
+                  dtick: 1
+                zaxis:
+                  title: V
+            entities:
+              - entity: sensor.neey_2_cell_voltage_01
+              - entity: sensor.neey_2_cell_voltage_02
+              - entity: sensor.neey_2_cell_voltage_03
+              - entity: sensor.neey_2_cell_voltage_04
+              - entity: sensor.neey_2_cell_voltage_05
+              - entity: sensor.neey_2_cell_voltage_06
+              - entity: sensor.neey_2_cell_voltage_07
+              - entity: sensor.neey_2_cell_voltage_08
+              - entity: sensor.neey_2_cell_voltage_09
+              - entity: sensor.neey_2_cell_voltage_10
+              - entity: sensor.neey_2_cell_voltage_11
+              - entity: sensor.neey_2_cell_voltage_12
+              - entity: sensor.neey_2_cell_voltage_13
+              - entity: sensor.neey_2_cell_voltage_14
+              - entity: sensor.neey_2_cell_voltage_15
+              - entity: sensor.neey_2_cell_voltage_16
+              - entity: ''
+                internal: false
+                type: surface
+                x: $ex vars.xs
+                'y': $ex vars.data.map((_,i)=>i)
+                z: $ex vars.data
+        column_span: 2
+    badges:
+      - type: entity
+        show_name: true
+        show_state: false
+        show_icon: true
+        entity: binary_sensor.bms_1_equalizing
+        name: JK-BMS 1
+      - type: entity
+        show_name: true
+        show_state: false
+        show_icon: true
+        entity: binary_sensor.bms_2_equalizing
+        name: JK-BMS 2
+      - type: entity
+        show_name: true
+        show_state: false
+        show_icon: true
+        entity: binary_sensor.bms_3_equalizing
+        name: Basen 1
+      - type: entity
+        show_name: true
+        show_state: false
+        show_icon: true
+        entity: binary_sensor.bms_4_equalizing
+        name: Basen 2
+      - type: entity
+        show_name: true
+        show_state: false
+        show_icon: true
+        entity: binary_sensor.bms_5_equalizing
+        name: Deye 1
+      - type: entity
+        show_name: true
+        show_state: false
+        show_icon: true
+        entity: binary_sensor.bms_6_equalizing
+        name: Deye 2
+    cards: []
+  - type: sections
+    max_columns: 4
+    title: NEEY
+    path: neey
+    sections:
+      - type: grid
+        cards:
+          - type: custom:auto-entities
+            card:
+              type: entities
+            filter:
+              include:
+                - options: {}
+                  entity_id: binary_sensor.neey_*
+                - options: {}
+                  entity_id: text_sensor.neey_*
+                - options: {}
+                  entity_id: switch.neey_*
+                - options: {}
+                  entity_id: number.neey_*
+              exclude: []
+      - type: grid
+        cards:
+          - type: custom:auto-entities
+            card:
+              type: entities
+            filter:
+              include:
+                - options: {}
+                  entity_id: sensor.neey_1_cell_voltage*
+                - options: {}
+                  entity_id: sensor.neey_2_cell_voltage*
+      - type: grid
+        cards:
+          - type: custom:auto-entities
+            card:
+              type: entities
+            filter:
+              include:
+                - options: {}
+                  entity_id: sensor.yambms4*
+                - options: {}
+                  entity_id: sensor.neey_*
+              exclude:
+                - options: {}
+                  entity_id: sensor.neey_1_cell_voltage*
+                - options: {}
+                  entity_id: sensor.neey_2_cell_voltage*
+                - options: {}
+                  entity_id: sensor.neey_1_wire_resistance*
+                - options: {}
+                  entity_id: sensor.neey_2_wire_resistance*
+      - type: grid
+        cards:
+          - type: custom:auto-entities
+            card:
+              type: entities
+            filter:
+              include:
+                - options: {}
+                  entity_id: number.yambms4_neey_1*
+                - options: {}
+                  entity_id: number.yambms4_neey_2*
+              exclude: []
+            grid_options:
+              columns: 15
+              rows: auto
+        column_span: 2
+  - type: sections
+    max_columns: 4
+    title: Debug
+    path: debug
+    sections:
+      - type: grid
+        cards:
+          - type: entities
+            entities:
+              - entity: sensor.yambms_board_uptime
+              - entity: sensor.yambms2_board_uptime
+              - entity: sensor.yambms4_board_uptime
+              - entity: sensor.yambms_board_debug_reset_reason
+              - entity: sensor.yambms2_board_debug_reset_reason
+              - entity: sensor.yambms4_board_debug_reset_reason
+              - entity: sensor.yambms_board_debug_loop_time
+              - entity: sensor.yambms2_board_debug_loop_time
+              - entity: sensor.yambms4_board_debug_loop_time
+      - cards:
+          - type: heading
+            heading: SOC
+            heading_style: title
+          - title: Verlauf
+            type: history-graph
+            hours_to_show: 137
+            entities:
+              - sensor.yambms_battery_soc
+              - sensor.bms_1_battery_soc
+              - sensor.bms_2_battery_soc
+              - sensor.bms_3_battery_soc
+              - sensor.bms_4_battery_soc
+              - sensor.bms_5_battery_soc
+              - sensor.bms_6_battery_soc
+              - sensor.shunt_1_state_of_charge
+              - sensor.shunt_2_state_of_charge
+              - sensor.shunt_3_state_of_charge
+              - sensor.shunt_4_state_of_charge
+              - sensor.shunt_5_state_of_charge
+      - type: grid
+        cards:
+          - type: entities
+            entities:
+              - entity: sensor.yambms_requested_charge_current
+              - entity: sensor.bms_1_max_charge_current
+              - entity: sensor.bms_2_max_charge_current
+              - entity: sensor.bms_3_max_charge_current
+              - entity: sensor.bms_4_max_charge_current
+              - entity: sensor.bms_5_max_charge_current
+              - entity: sensor.bms_6_max_charge_current
+      - type: grid
+        cards:
+          - type: custom:auto-entities
+            card:
+              type: entities
+            filter:
+              include:
+                - options: {}
+                  entity_id: sensor.basen_bms_1_temperature*
+                - options: {}
+                  entity_id: sensor.basen_bms_2_temperature*
+      - cards:
+          - type: heading
+            heading: History
+          - title: History
+            type: history-graph
+            hours_to_show: 19
+            entities:
+              - entity: sensor.yambms_min_temperature
+              - entity: sensor.yambms_max_temperature
+              - entity: sensor.bms_1_min_temperature
+              - entity: sensor.bms_2_min_temperature
+              - entity: sensor.bms_3_min_temperature
+              - entity: sensor.bms_4_min_temperature
+              - entity: sensor.bms_5_min_temperature
+              - entity: sensor.bms_6_min_temperature
+              - entity: sensor.bms_1_max_temperature
+              - entity: sensor.bms_2_max_temperature
+              - entity: sensor.bms_3_max_temperature
+              - entity: sensor.bms_4_max_temperature
+              - entity: sensor.bms_5_max_temperature
+              - entity: sensor.bms_6_max_temperature
+      - type: grid
+        cards:
+          - type: entities
+            entities:
+              - entity: switch.basen_bms_1_heating
+              - entity: binary_sensor.basen_bms_1_heating_status
+              - entity: number.basen_bms_1_heating_on_temperature
+              - entity: number.basen_bms_1_heating_off_temperature
+              - entity: switch.basen_bms_2_heating
+              - entity: binary_sensor.basen_bms_2_heating_status
+              - entity: number.basen_bms_2_heating_on_temperature
+              - entity: number.basen_bms_2_heating_off_temperature
+              - entity: switch.basen_bms_1_enable_communication
+              - entity: switch.basen_bms_2_enable_communication
+      - type: grid
+        cards:
+          - type: heading
+            heading: New section
+          - type: custom:auto-entities
+            card:
+              type: entities
+            filter:
+              include:
+                - options: {}
+                  entity_id: binary_sensor.*_online_status
+                - options: {}
+                  entity_id: binary_sensor.canbus_1_status
+      - type: grid
+        cards:
+          - type: heading
+            heading_style: title
+          - type: entities
+            entities:
+              - entity: select.werkstatt_yambms5_out_1_mode
+              - entity: select.werkstatt_yambms5_out_2_mode
+              - entity: select.werkstatt_yambms5_out_3_mode
+              - entity: select.werkstatt_yambms5_out_4_mode
+              - entity: binary_sensor.werkstatt_yambms5_out_1_heating
+              - entity: binary_sensor.werkstatt_yambms5_out_2_heating
+              - entity: binary_sensor.werkstatt_yambms5_out_3_heating
+              - entity: binary_sensor.werkstatt_yambms5_out_4_heating
+              - entity: binary_sensor.werkstatt_yambms5_out_1_request
+              - entity: binary_sensor.werkstatt_yambms5_out_2_request
+              - entity: binary_sensor.werkstatt_yambms5_out_3_request
+              - entity: binary_sensor.werkstatt_yambms5_out_4_request
+            title: Heating
+    cards: []
