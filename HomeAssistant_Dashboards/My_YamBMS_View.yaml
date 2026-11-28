@@ -1482,13 +1482,9 @@ views:
       - type: entities
         entities:
           - entity: switch.yambms_charge_enabled
-            name: YamBMS 1 Charge enabled
           - entity: switch.yambms_discharge_enabled
-            name: YamBMS 1 Discharge enabled
           - entity: binary_sensor.yambms_charging_allowed
-            name: YamBMS 1 BMS Charging allowed
           - entity: binary_sensor.yambms_discharging_allowed
-            name: YamBMS 1 BMS Discharging allowed
         title: YamBMS - Charge / Discharge switch
       - type: entities
         entities:
@@ -1675,6 +1671,116 @@ views:
           - entity: switch.balancer_4_balance_switch
             name: NEEY 2 Balance switch
         title: YamBMS - Auto Balancer
+      - type: entities
+        entities:
+          - entity: switch.yambms_auto_heating
+            name: Auto Heating
+          - entity: sensor.yambms_heating_charge_start
+            name: Charge start
+          - entity: sensor.yambms_heating_charge_start_source
+            name: Charge start source
+          - entity: number.yambms_heating_charge_start_hour
+            name: Charge start hour (from HA)
+          - entity: number.yambms_heating_fallback_hour
+            name: Fallback hour
+          - entity: number.yambms_heating_start_margin
+            name: Start margin
+          - entity: number.yambms_heating_max_duration
+            name: Max duration
+          - entity: number.yambms_heating_min_soc
+            name: Min SoC
+          - entity: number.yambms_heating_current_threshold
+            name: Current threshold
+          - type: section
+            label: Heater node 1
+          - entity: binary_sensor.heater_node_1_online_status
+            name: Online
+          - entity: binary_sensor.heater_node_1_watchdog_tripped
+            name: Watchdog tripped
+        title: YamBMS - Auto Heating
+      - type: entities
+        entities:
+          - type: section
+            label: JK-BMS 1 (Pad Out 1)
+          - entity: sensor.bms_1_heating_status
+            name: Status
+          - entity: sensor.bms_1_heating_reason
+            name: Reason
+          - entity: sensor.bms_1_heating_planned_start
+            name: Planned start
+          - entity: binary_sensor.bms_1_heater
+            name: Heater
+          - entity: select.bms_1_heating_mode
+            name: Mode
+          - entity: number.bms_1_heating_target_temperature
+            name: Target temperature
+          - entity: number.bms_1_heating_hysteresis
+            name: Hysteresis
+          - entity: number.bms_1_heating_rate
+            name: Heating rate
+          - entity: number.bms_1_heating_overheat_limit
+            name: Overheat limit
+          - type: section
+            label: JK-BMS 2 (Pad Out 2)
+          - entity: sensor.bms_2_heating_status
+            name: Status
+          - entity: sensor.bms_2_heating_reason
+            name: Reason
+          - entity: sensor.bms_2_heating_planned_start
+            name: Planned start
+          - entity: binary_sensor.bms_2_heater
+            name: Heater
+          - entity: select.bms_2_heating_mode
+            name: Mode
+          - entity: number.bms_2_heating_target_temperature
+            name: Target temperature
+          - entity: number.bms_2_heating_hysteresis
+            name: Hysteresis
+          - entity: number.bms_2_heating_rate
+            name: Heating rate
+          - entity: number.bms_2_heating_overheat_limit
+            name: Overheat limit
+          - type: section
+            label: Basen 1 (BMS heater)
+          - entity: sensor.bms_3_heating_status
+            name: Status
+          - entity: sensor.bms_3_heating_reason
+            name: Reason
+          - entity: sensor.bms_3_heating_planned_start
+            name: Planned start
+          - entity: binary_sensor.bms_3_heater
+            name: Heater
+          - entity: select.bms_3_heating_mode
+            name: Mode
+          - entity: number.bms_3_heating_target_temperature
+            name: Target temperature
+          - entity: number.bms_3_heating_hysteresis
+            name: Hysteresis
+          - entity: number.bms_3_heating_rate
+            name: Heating rate
+          - entity: number.bms_3_heating_overheat_limit
+            name: Overheat limit
+          - type: section
+            label: Basen 2 (BMS heater)
+          - entity: sensor.bms_4_heating_status
+            name: Status
+          - entity: sensor.bms_4_heating_reason
+            name: Reason
+          - entity: sensor.bms_4_heating_planned_start
+            name: Planned start
+          - entity: binary_sensor.bms_4_heater
+            name: Heater
+          - entity: select.bms_4_heating_mode
+            name: Mode
+          - entity: number.bms_4_heating_target_temperature
+            name: Target temperature
+          - entity: number.bms_4_heating_hysteresis
+            name: Hysteresis
+          - entity: number.bms_4_heating_rate
+            name: Heating rate
+          - entity: number.bms_4_heating_overheat_limit
+            name: Overheat limit
+        title: YamBMS - Auto Heating packs
       - type: entities
         entities:
           - entity: number.yambms_max_requested_charge_current
@@ -2352,148 +2458,15 @@ views:
                   entity_id: binary_sensor.*_online_status
                 - options: {}
                   entity_id: binary_sensor.canbus_1_status
-      - cards:
+      - type: grid
+        cards:
           - type: heading
-            heading: History
-          - title: History
-            type: history-graph
-            hours_to_show: 2
+            heading_style: title
+          - type: entities
             entities:
-              - sensor.yambms_requested_charge_voltage
-              - sensor.yambms_charging_status
-              - sensor.yambms_charging_instruction
-              - binary_sensor.yambms_equalizing_state
-              - switch.yambms_float_charge_enabled
-              - switch.yambms_force_bulk
-              - sensor.yambms_battery_soc
-              - number.yambms_rebulk_soc
-              - number.yambms_rebulk_v
-              - sensor.yambms_ccl_derating_reason
-              - sensor.yambms_cell_ovp_min
-              - sensor.yambms_max_cell_voltage
-      - cards:
-          - type: history-graph
-            entities:
-              - entity: sensor.yambms_auto_eoc_status
-              - entity: sensor.yambms_auto_eoc_current
-              - entity: number.yambms_auto_eoc_capacity_modifier
-              - entity: number.yambms_auto_eoc_correction
-              - entity: number.yambms_auto_eoc_start_hour
-              - entity: number.yambms_auto_eoc_target_hour
-              - entity: number.yambms_auto_eoc_increase_stop_hours
-              - entity: number.yambms_auto_eoc_increase_stop_soc
-              - entity: sensor.yambms_requested_charge_current
-              - entity: sensor.yambms_ccl_derating_reason
-              - entity: sensor.yambms_auto_eoc_capacity_remaining_bms
-              - entity: sensor.yambms_auto_eoc_capacity_remaining_est
-            title: Auto EOC Debug
-            hours_to_show: 8
-      - cards:
-          - type: heading
-            heading: History
-          - title: History
-            type: history-graph
-            hours_to_show: 8
-            entities:
-              - sensor.yambms_total_voltage
-              - sensor.yambms_battery_soc
-              - sensor.yambms_current
-              - sensor.yambms_charging_status
-              - sensor.yambms_charging_instruction
-      - cards:
-          - type: heading
-            heading: History
-          - type: history-graph
-            entities:
-              - entity: sensor.shunt_1_state_of_charge
-              - entity: sensor.shunt_2_state_of_charge
-              - entity: sensor.shunt_3_state_of_charge
-              - entity: sensor.shunt_4_state_of_charge
-              - entity: sensor.shunt_1_current
-              - entity: sensor.shunt_2_current
-              - entity: sensor.shunt_3_current
-              - entity: sensor.shunt_4_current
-              - entity: sensor.bms_1_max_temperature
-              - entity: sensor.bms_1_min_temperature
-              - entity: sensor.bms_2_max_temperature
-              - entity: sensor.bms_2_min_temperature
-              - entity: sensor.bms_3_max_temperature
-              - entity: sensor.bms_3_min_temperature
-              - entity: sensor.bms_4_max_temperature
-              - entity: sensor.bms_4_min_temperature
-              - entity: binary_sensor.jk_bms_1_equalizing
-              - entity: binary_sensor.jk_bms_2_equalizing
-              - entity: binary_sensor.neey_1_balancing
-              - entity: binary_sensor.neey_2_balancing
-              - entity: sensor.jk_bms_1_cell_voltage_01
-              - entity: sensor.jk_bms_1_cell_voltage_02
-              - entity: sensor.jk_bms_1_cell_voltage_03
-              - entity: sensor.jk_bms_1_cell_voltage_04
-              - entity: sensor.jk_bms_1_cell_voltage_05
-              - entity: sensor.jk_bms_1_cell_voltage_06
-              - entity: sensor.jk_bms_1_cell_voltage_07
-              - entity: sensor.jk_bms_1_cell_voltage_08
-              - entity: sensor.jk_bms_1_cell_voltage_09
-              - entity: sensor.jk_bms_1_cell_voltage_10
-              - entity: sensor.jk_bms_1_cell_voltage_11
-              - entity: sensor.jk_bms_1_cell_voltage_12
-              - entity: sensor.jk_bms_1_cell_voltage_13
-              - entity: sensor.jk_bms_1_cell_voltage_14
-              - entity: sensor.jk_bms_1_cell_voltage_15
-              - entity: sensor.jk_bms_1_cell_voltage_16
-              - entity: sensor.jk_bms_2_cell_voltage_01
-              - entity: sensor.jk_bms_2_cell_voltage_02
-              - entity: sensor.jk_bms_2_cell_voltage_03
-              - entity: sensor.jk_bms_2_cell_voltage_04
-              - entity: sensor.jk_bms_2_cell_voltage_05
-              - entity: sensor.jk_bms_2_cell_voltage_06
-              - entity: sensor.jk_bms_2_cell_voltage_07
-              - entity: sensor.jk_bms_2_cell_voltage_08
-              - entity: sensor.jk_bms_2_cell_voltage_09
-              - entity: sensor.jk_bms_2_cell_voltage_10
-              - entity: sensor.jk_bms_2_cell_voltage_11
-              - entity: sensor.jk_bms_2_cell_voltage_12
-              - entity: sensor.jk_bms_2_cell_voltage_13
-              - entity: sensor.jk_bms_2_cell_voltage_14
-              - entity: sensor.jk_bms_2_cell_voltage_15
-              - entity: sensor.jk_bms_2_cell_voltage_16
-              - entity: sensor.basen_bms_1_cell_voltage_01
-              - entity: sensor.basen_bms_1_cell_voltage_02
-              - entity: sensor.basen_bms_1_cell_voltage_03
-              - entity: sensor.basen_bms_1_cell_voltage_04
-              - entity: sensor.basen_bms_1_cell_voltage_05
-              - entity: sensor.basen_bms_1_cell_voltage_06
-              - entity: sensor.basen_bms_1_cell_voltage_07
-              - entity: sensor.basen_bms_1_cell_voltage_08
-              - entity: sensor.basen_bms_1_cell_voltage_09
-              - entity: sensor.basen_bms_1_cell_voltage_10
-              - entity: sensor.basen_bms_1_cell_voltage_11
-              - entity: sensor.basen_bms_1_cell_voltage_12
-              - entity: sensor.basen_bms_1_cell_voltage_13
-              - entity: sensor.basen_bms_1_cell_voltage_14
-              - entity: sensor.basen_bms_1_cell_voltage_15
-              - entity: sensor.basen_bms_1_cell_voltage_16
-              - entity: sensor.basen_bms_2_cell_voltage_01
-              - entity: sensor.basen_bms_2_cell_voltage_02
-              - entity: sensor.basen_bms_2_cell_voltage_03
-              - entity: sensor.basen_bms_2_cell_voltage_04
-              - entity: sensor.basen_bms_2_cell_voltage_05
-              - entity: sensor.basen_bms_2_cell_voltage_06
-              - entity: sensor.basen_bms_2_cell_voltage_07
-              - entity: sensor.basen_bms_2_cell_voltage_08
-              - entity: sensor.basen_bms_2_cell_voltage_09
-              - entity: sensor.basen_bms_2_cell_voltage_10
-              - entity: sensor.basen_bms_2_cell_voltage_11
-              - entity: sensor.basen_bms_2_cell_voltage_12
-              - entity: sensor.basen_bms_2_cell_voltage_13
-              - entity: sensor.basen_bms_2_cell_voltage_14
-              - entity: sensor.basen_bms_2_cell_voltage_15
-              - entity: sensor.basen_bms_2_cell_voltage_16
-              - entity: sensor.yambms_requested_charge_voltage
-              - entity: sensor.yambms_requested_charge_current
-              - entity: sensor.yambms_ccl_derating_reason
-              - entity: sensor.bms_3_auto_balancer_status
-              - entity: sensor.bms_4_auto_balancer_status
-            title: Combined
-            hours_to_show: 1
+              - entity: select.werkstatt_yambms5_out_1_mode
+              - entity: select.werkstatt_yambms5_out_2_mode
+              - entity: select.werkstatt_yambms5_out_3_mode
+              - entity: select.werkstatt_yambms5_out_4_mode
+            title: Heating
     cards: []
