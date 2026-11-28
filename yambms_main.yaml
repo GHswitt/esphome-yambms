@@ -340,6 +340,55 @@ packages:
   #     bms_id: '1'
   #     switch_id: 'bms1_balance_switch'
 
+  # +--------------------------------------+
+  # | Auto Heating                         |
+  # +--------------------------------------+
+  # See documents/README/YamBMS_Auto_Heating.md
+  # Heater node 1 = yambms5 (Modbus 151), pads Out 1-4
+  heater_node1: !include
+    file: packages/heater/heater_node_modbus_client.yaml
+    vars:
+      heater_node_id: '1'
+      heater_node_name: 'Heater node 1'
+
+  # JK 1 (BMS 1): pad Out 1
+  auto_heating1: !include
+    file: packages/bms/bms_options_auto_heating_pad.yaml
+    vars:
+      bms_id: '1'
+      heater_node_id: '1'
+      heater_pad: '1'
+
+  # JK 2 (BMS 2): pad Out 2
+  auto_heating2: !include
+    file: packages/bms/bms_options_auto_heating_pad.yaml
+    vars:
+      bms_id: '2'
+      heater_node_id: '1'
+      heater_pad: '2'
+
+  # Basen 1 (BMS 3): heater of the BMS (yambms2)
+  bms3_heating_switch: !include
+    file: packages/bms/bms_combine_modbus_client_heating_switch.yaml
+    vars:
+      bms_id: '3'
+  auto_heating3: !include
+    file: packages/bms/bms_options_auto_heating_switch.yaml
+    vars:
+      bms_id: '3'
+      switch_id: 'bms3_heating'
+
+  # Basen 2 (BMS 4): heater of the BMS (yambms2)
+  bms4_heating_switch: !include
+    file: packages/bms/bms_combine_modbus_client_heating_switch.yaml
+    vars:
+      bms_id: '4'
+  auto_heating4: !include
+    file: packages/bms/bms_options_auto_heating_switch.yaml
+    vars:
+      bms_id: '4'
+      switch_id: 'bms4_heating'
+
   yambms: !include packages/yambms/yambms.yaml
 
   canbus1: !include
